@@ -1,6 +1,6 @@
 # 刷题练习（公开版）
 
-纯静态刷题网站，任何人打开就能用：导入题库（txt/json/csv）、刷题练习、限时考试、错题本、收藏、学习分析、拍照转 Markdown/Word/PDF、AI 解析。
+纯静态刷题网站，任何人打开就能用：导入题库（txt/json/csv）、刷题练习、限时考试、错题本、收藏、学习分析、拍照转 Markdown/Word/PDF、AI 解析。刷题页带答题卡跳转、本轮统计、收藏/斩题/记笔记/编辑题目/保存退出；设置页含外观偏好、备份恢复（覆盖/合并）、练习/考试开关、错题掌握次数、https-only WebDAV（密码只存当前标签页）。
 
 - 数据只存在访问者自己浏览器的 localStorage，不经过任何服务器。
 - AI 解析与拍照识别使用访问者**自己的** API Key（DeepSeek / 豆包 / OpenAI / Ollama / 其他 OpenAI 兼容接口），站内有分步教程；Key 只存 sessionStorage，关标签页即清除。
