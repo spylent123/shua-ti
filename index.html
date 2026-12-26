@@ -58,6 +58,33 @@ body.glass-dark .hero{background:linear-gradient(135deg,rgba(255,255,255,.14),rg
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--side:rgba(248,251,255,.94);--card:rgba(255,255,255,.94);--card2:rgba(255,255,255,.96);--input:#fff;--btn:#fff}body.glass-dark{--side:rgba(13,18,28,.94);--card:rgba(17,24,39,.94);--card2:rgba(30,41,59,.96);--input:rgba(9,14,25,.94);--btn:rgba(30,41,59,.94)}}
 @media(prefers-reduced-transparency:reduce){:root{--side:rgba(248,251,255,.96);--card:rgba(255,255,255,.96);--card2:#fff;--input:#fff;--btn:#fff}body.glass-dark{--side:rgba(13,18,28,.96);--card:rgba(17,24,39,.96);--card2:rgba(30,41,59,.98);--input:rgba(9,14,25,.96);--btn:rgba(30,41,59,.96)}}
 @media(max-width:760px){:root{--glass-blur:blur(14px) saturate(155%)}.layout{display:block}.side{width:auto;height:auto;position:static}.nav{display:flex;overflow-x:auto}.nav button{width:auto;white-space:nowrap}main{padding:14px;max-width:none}.card{padding:18px}.grid{grid-template-columns:repeat(2,1fr)}}
+
+.mobile-nav,.more-sheet{display:none}
+@media(max-width:760px){
+ .layout{display:block}
+ .side{width:auto;height:auto;position:sticky;top:0;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line);z-index:5}
+ .brand{margin:0;gap:8px}.brand img{width:34px;height:34px;border-radius:9px}.brand b{font-size:16px}.brand small{display:none}
+ .side .nav,.side>p{display:none}
+ main{padding:12px 12px 92px;max-width:none}
+ .hero{padding:18px 16px;border-radius:20px;min-height:0;margin-bottom:14px}
+ .hero h1{font-size:28px;margin:10px 0 6px}.hero .sub{font-size:14px}.eyebrow{font-size:11px;padding:4px 10px}
+ .hero-mascot{display:none}.hero-main{max-width:100%}
+ .scope{margin:14px 0;padding:10px 12px;border-radius:12px;font-size:14px;gap:8px}
+ .hero-row{grid-template-columns:repeat(2,1fr);gap:10px}
+ .action-card,.stat-card{padding:12px;border-radius:14px}.action-card b{font-size:15px;margin:6px 0 2px}.action-card span{font-size:12px}
+ .action-ico{width:30px;height:30px;border-radius:9px}.stat-card{align-self:stretch}.stat-card .stat{font-size:24px}
+ .card{padding:16px;border-radius:16px;margin-bottom:14px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .mobile-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--side);border-top:1px solid var(--line);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .mobile-nav button{border:0;background:transparent;box-shadow:none;padding:8px 2px;border-radius:10px;font-size:13px}
+ .mobile-nav button.on{background:linear-gradient(135deg,rgba(37,99,235,.92),rgba(59,130,246,.76));color:#fff;font-weight:700}
+ .more-sheet{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+ .more-sheet.open{display:block}
+ .more-sheet .more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+ .more-sheet button{padding:11px 4px;font-size:14px}
+ .more-sheet button.on{background:linear-gradient(135deg,rgba(37,99,235,.92),rgba(59,130,246,.76));color:#fff;font-weight:700}
+ #toast{bottom:84px}
+}
 </style>
 </head>
 <body>
@@ -69,6 +96,8 @@ body.glass-dark .hero{background:linear-gradient(135deg,rgba(255,255,255,.14),rg
 </aside>
 <main id="main"></main>
 </div>
+<nav class="mobile-nav" id="mobileNav" aria-label="手机导航"></nav>
+<div class="more-sheet" id="moreSheet" aria-label="更多功能"></div>
 <div id="toast" role="status"></div>
 <script>
 "use strict";
@@ -121,7 +150,16 @@ const VIEWS=[["home","首页"],["import","导入题库"],["banks","题库管理"
 let view="home";
 const nav=document.getElementById("nav");
 VIEWS.forEach(([k,name])=>{const b=btn(name,()=>go(k));b.dataset.k=k;nav.appendChild(b);});
-function go(k){view=k;[...nav.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));render();window.scrollTo(0,0);}
+const MOBILE_MAIN=[["home","首页"],["practice","刷题"],["wrong","错题"],["photo","拍照"]];
+const mobileNav=document.getElementById("mobileNav"),moreSheet=document.getElementById("moreSheet");
+MOBILE_MAIN.forEach(([k,name])=>{const b=btn(name,()=>go(k));b.dataset.k=k;mobileNav.appendChild(b);});
+const moreBtn=btn("更多",()=>moreSheet.classList.toggle("open"));moreBtn.dataset.k="__more";mobileNav.appendChild(moreBtn);
+const moreGrid=el("div",null,"more-grid");moreSheet.appendChild(moreGrid);
+VIEWS.filter(([k])=>!MOBILE_MAIN.some(([m])=>m===k)).forEach(([k,name])=>{const b=btn(name,()=>go(k));b.dataset.k=k;moreGrid.appendChild(b);});
+function go(k){view=k;[...nav.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+ [...mobileNav.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k||(b.dataset.k==="__more"&&![...MOBILE_MAIN].some(([m])=>m===k))));
+ [...moreGrid.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+ moreSheet.classList.remove("open");render();window.scrollTo(0,0);}
 function render(){const m=document.getElementById("main");m.textContent="";({home:vHome,import:vImport,banks:vBanks,practice:()=>vPractice("practice"),exam:vExam,wrong:()=>vList("wrong"),fav:()=>vList("fav"),stats:vStats,photo:vPhoto,ai:vAI,settings:vSettings,help:vHelp}[view]||vHome)(m);}
 function card(m,title){const c=el("section",null,"card");if(title)c.appendChild(el("h2",title));m.appendChild(c);return c;}
 /* ============ home / tutorial ============ */
