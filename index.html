@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<!-- quiz-public v2026-12-26-mobile-dark-align -->
+<!-- quiz-public v2026-12-26-practice-fix -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>刷题练习 · Quiz</title>
 <link rel="icon" id="favicon" href="assets/mascot.png">
@@ -173,7 +173,7 @@ function go(k){view=k;[...nav.children].forEach(b=>b.classList.toggle("on",b.dat
  [...mobileNav.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k||(b.dataset.k==="__more"&&![...MOBILE_MAIN].some(([m])=>m===k))));
  [...moreGrid.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));
  moreSheet.classList.remove("open");render();window.scrollTo(0,0);}
-function render(){const m=document.getElementById("main");m.textContent="";({home:vHome,import:vImport,banks:vBanks,practice:()=>vPractice("practice"),exam:vExam,wrong:()=>vList("wrong"),fav:()=>vList("fav"),stats:vStats,photo:vPhoto,ai:vAI,settings:vSettings,help:vHelp}[view]||vHome)(m);}
+function render(){const m=document.getElementById("main");m.textContent="";({home:vHome,import:vImport,banks:vBanks,practice:vPractice,exam:vExam,wrong:()=>vList("wrong"),fav:()=>vList("fav"),stats:vStats,photo:vPhoto,ai:vAI,settings:vSettings,help:vHelp}[view]||vHome)(m);}
 function card(m,title){const c=el("section",null,"card");if(title)c.appendChild(el("h2",title));m.appendChild(c);return c;}
 /* ============ home / tutorial ============ */
 function vHome(m){
