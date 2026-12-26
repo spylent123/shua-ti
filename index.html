@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<!-- quiz-public v2026-12-26-shiroha-gaps -->
+<!-- quiz-public v2026-12-26-entrance-anim -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src https: http://localhost:* http://127.0.0.1:*; font-src 'self' data: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>刷题练习 · Quiz</title>
 <link rel="icon" id="favicon" href="assets/mascot.png">
@@ -112,6 +112,37 @@ body.glass-dark .hero{background:linear-gradient(135deg,rgba(255,255,255,.14),rg
  .side{background:rgba(10,14,22,.72)}
  .mobile-nav{background:rgba(10,14,22,.82)}
 }
+/* ===== entrance animation (Shiroha-style: page fade/slide + staggered cards) ===== */
+@keyframes page-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes card-in{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes side-in{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes nav-in{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes mascot-in{from{opacity:0;transform:translateY(10px) scale(.92) rotate(-2deg)}to{opacity:1;transform:none}}
+@keyframes sheet-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.side{animation:side-in .55s cubic-bezier(.22,.9,.32,1) backwards}
+.brand{animation:nav-in .5s cubic-bezier(.22,.9,.32,1) .05s backwards}
+.nav button{animation:nav-in .45s cubic-bezier(.22,.9,.32,1) backwards}
+.nav button:nth-child(1){animation-delay:.08s}.nav button:nth-child(2){animation-delay:.12s}
+.nav button:nth-child(3){animation-delay:.16s}.nav button:nth-child(4){animation-delay:.20s}
+.nav button:nth-child(5){animation-delay:.24s}.nav button:nth-child(6){animation-delay:.28s}
+.nav button:nth-child(7){animation-delay:.32s}.nav button:nth-child(8){animation-delay:.36s}
+.nav button:nth-child(9){animation-delay:.40s}.nav button:nth-child(10){animation-delay:.44s}
+.nav button:nth-child(11){animation-delay:.48s}.nav button:nth-child(12){animation-delay:.52s}
+main.page-enter{animation:page-in .5s cubic-bezier(.22,.9,.32,1) backwards}
+main.page-enter .enter-item{animation:card-in .55s cubic-bezier(.22,.9,.32,1) backwards;animation-delay:calc(var(--enter-i,0)*60ms)}
+main.page-enter .hero-mascot{animation:mascot-in .65s cubic-bezier(.22,.9,.32,1) .18s backwards}
+.action-card,.stat-card{transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
+.action-card:hover,.stat-card:hover{transform:translateY(-3px);filter:brightness(1.05)}
+.more-sheet.open{animation:sheet-in .32s cubic-bezier(.22,.9,.32,1) backwards}
+@media(max-width:760px){
+ .side{animation-name:page-in}
+ .mobile-nav{animation:sheet-in .5s cubic-bezier(.22,.9,.32,1) .15s backwards}
+ main.page-enter .enter-item{animation-delay:calc(var(--enter-i,0)*45ms)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ .action-card:hover,.stat-card:hover{transform:none}
+}
 </style>
 </head>
 <body>
@@ -194,11 +225,20 @@ MOBILE_MAIN.forEach(([k,name])=>{const b=btn(name,()=>go(k));b.dataset.k=k;mobil
 const moreBtn=btn("更多",()=>moreSheet.classList.toggle("open"));moreBtn.dataset.k="__more";mobileNav.appendChild(moreBtn);
 const moreGrid=el("div",null,"more-grid");moreSheet.appendChild(moreGrid);
 VIEWS.filter(([k])=>!MOBILE_MAIN.some(([m])=>m===k)).forEach(([k,name])=>{const b=btn(name,()=>go(k));b.dataset.k=k;moreGrid.appendChild(b);});
+let animateNextRender=false;
 function go(k){view=k;[...nav.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));
  [...mobileNav.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k||(b.dataset.k==="__more"&&![...MOBILE_MAIN].some(([m])=>m===k))));
  [...moreGrid.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));
- moreSheet.classList.remove("open");render();window.scrollTo(0,0);}
-function render(){const m=document.getElementById("main");m.textContent="";({home:vHome,import:vImport,banks:vBanks,practice:vPractice,exam:vExam,wrong:()=>vList("wrong"),fav:()=>vList("fav"),stats:vStats,photo:vPhoto,ai:vAI,settings:vSettings,help:vHelp}[view]||vHome)(m);}
+ moreSheet.classList.remove("open");animateNextRender=true;render();window.scrollTo(0,0);}
+function render(){const m=document.getElementById("main");m.textContent="";m.classList.remove("page-enter");
+ ({home:vHome,import:vImport,banks:vBanks,practice:vPractice,exam:vExam,wrong:()=>vList("wrong"),fav:()=>vList("fav"),stats:vStats,photo:vPhoto,ai:vAI,settings:vSettings,help:vHelp}[view]||vHome)(m);
+ if(animateNextRender){animateNextRender=false;
+  if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
+   const items=m.querySelectorAll(":scope > .hero,:scope > .card,.hero-row > .action-card,.hero-row > .stat-card,.home-cols > .card,.practice-layout > .card");
+   items.forEach((node,i)=>{node.classList.add("enter-item");node.style.setProperty("--enter-i",String(Math.min(i,12)));});
+   void m.offsetWidth;m.classList.add("page-enter");
+   const token=render.enterToken=(render.enterToken||0)+1;setTimeout(()=>{if(render.enterToken===token)m.classList.remove("page-enter");},1400);
+  }}}
 function card(m,title){const c=el("section",null,"card");if(title)c.appendChild(el("h2",title));m.appendChild(c);return c;}
 /* ============ home / tutorial ============ */
 function vHome(m){
