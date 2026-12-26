@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>题海拾光 · 刷题练习</title>
+<title>刷题练习</title>
 <link rel="icon" id="favicon" href="">
 <style>
 :root{--bg:#eef3fb;--side:rgba(248,251,255,.92);--card:#fff;--ink:#17233b;--mut:#64748f;--blue:#2563eb;--blue2:#dbeafe;--ok:#15803d;--bad:#dc2626;--line:#dbe3f0;--warn:#fff7e6}
@@ -57,7 +57,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 <body>
 <div class="layout">
 <aside class="side">
-  <div class="brand"><img class="mascot-img" src="" alt=""><div><b>题海拾光</b><small>导入题库 · 练习 · 考试</small></div></div>
+  <div class="brand"><img class="mascot-img" src="" alt=""><div><b>刷题练习</b><small>导入题库 · 练习 · 考试</small></div></div>
   <nav class="nav" id="nav"></nav>
   <div class="side-mascot" aria-hidden="true"><img class="mascot-img" src="" alt=""></div>
   <p class="mut" style="font-size:13px">数据只存在你自己的浏览器里，不上传服务器。</p>
@@ -127,7 +127,7 @@ function vHome(m){
   const hero=el("section",null,"hero");m.appendChild(hero);
   const img=el("img",null,"hero-mascot mascot-img");img.src=customMascot()||DEFAULT_MASCOT;img.alt="";hero.appendChild(img);
   const main=el("div",null,"hero-main");hero.appendChild(main);
-  main.appendChild(el("span","题海拾光","eyebrow"));
+  main.appendChild(el("span","QUIZ · 刷题练习","eyebrow"));
   main.appendChild(el("h1","今天练什么？"));
   main.appendChild(el("p","继续刷题，或从导入一份新题库开始。","sub"));
   const scope=el("div",null,"scope");
