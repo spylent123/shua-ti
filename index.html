@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<!-- quiz-public v2026-12-26-practice-fix -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- quiz-public v2026-12-26-local-ocr -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>刷题练习 · Quiz</title>
 <link rel="icon" id="favicon" href="assets/mascot.png">
 <style>
@@ -369,7 +369,7 @@ function vStats(m){const c=card(m,"学习分析");const rec=S.records;
   c.appendChild(el("p","近 7 天答题 "+week.length+"，正确率 "+(week.length?Math.round(week.filter(r=>r.ok).length/week.length*100):0)+"%"));}
 /* ============ photo converter ============ */
 function vPhoto(m){const c=card(m,"拍照转换");
-  c.appendChild(el("p","拍试卷/讲义/笔记，识别成 Markdown，可下载 .md / Word / PDF（打印），识别出的题可导入题库。拍照识别需要你自己的 AI Key（支持看图的模型，如豆包视觉模型、GPT-4o-mini、Qwen-VL）；没 Key 也能把文字粘贴进来转换格式。照片只发给你填的 AI 接口，不存本站。","mut"));
+  c.appendChild(el("p","拍试卷/讲义/笔记，识别成 Markdown，可下载 .md / Word / PDF（打印），识别出的题可导入题库。两种识别：①免费本地识别（Tesseract.js，在你浏览器里跑，不用 Key、照片不上传；首次要下载中文语言包，稍慢，准确率一般，公式/手写容易错，务必核对）②AI 识别（用你自己的 Key，如豆包视觉、GPT-4o-mini，准确率高）。没 Key 也能把文字粘贴进来转换格式。","mut"));
   c.appendChild(el("label","拍照 / 选图片"));
   const img=el("img");img.style.maxWidth="100%";img.style.borderRadius="12px";img.style.marginTop="10px";let dataUrl="";
   const pick=file=>{if(!file)return;const rd=new FileReader();rd.onload=()=>{dataUrl=rd.result;img.src=dataUrl;};rd.readAsDataURL(file);};
@@ -384,16 +384,43 @@ function vPhoto(m){const c=card(m,"拍照转换");
   r.appendChild(btn("AI 识别图片",async e=>{if(!dataUrl)return toast("先拍照或选图片");e.target.disabled=true;msg.textContent="识别中…";
     try{out.value=await aiVision(dataUrl);msg.textContent="识别完成，请核对后再导入。";msg.className="ok";}
     catch(err){msg.textContent=err.message;msg.className="bad";}e.target.disabled=false;},"primary"));
+  const ocrBar=el("div",null,"bar");ocrBar.style.display="none";const ocrFill=el("i");ocrFill.style.width="0%";ocrBar.appendChild(ocrFill);
+  r.appendChild(btn("免费本地识别",async e=>{if(!dataUrl)return toast("先拍照或选图片");e.target.disabled=true;ocrBar.style.display="block";ocrFill.style.width="2%";msg.className="";msg.textContent="加载本地 OCR（首次下载中文语言包，可能要等一会）…";
+    try{out.value=await localOCR(dataUrl,(st,pr)=>{msg.textContent="本地识别中："+st+" "+Math.round(pr*100)+"%";ocrFill.style.width=Math.max(2,Math.round(pr*100))+"%";});
+      msg.textContent="本地识别完成。准确率一般，公式/手写易错，请逐字核对后再导入。";msg.className="ok";}
+    catch(err){msg.textContent="本地识别失败："+err.message+"。可改用 AI 识别，或检查网络后重试。";msg.className="bad";}
+    ocrBar.style.display="none";e.target.disabled=false;}));
   r.appendChild(btn("导入为题库",()=>{try{const qs=parseQuestions(out.value,"txt");if(!qs.length)throw new Error("没解析出带答案的题，请按 txt 模板整理文本");
     S.banks.push({id:uid(),name:"拍照导入 "+new Date().toLocaleDateString(),questions:qs});save();toast("导入 "+qs.length+" 题");go("banks");}
     catch(e){msg.textContent=e.message;msg.className="bad";}}));
-  c.append(r,msg,el("label","文本结果"),out);
+  c.append(r,ocrBar,msg,el("label","文本结果"),out);
   const d=el("div",null,"row");d.style.marginTop="12px";
   d.append(btn("下载 .md",()=>download("转换结果.md",out.value,"text/markdown")),
     btn("下载 Word",()=>download("转换结果.doc","<html><body><pre>"+out.value.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</pre></body></html>","application/msword")),
     btn("打印 / 存 PDF",()=>{const w=window.open("");w.document.write("<pre>"+out.value.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</pre>");w.document.close();w.print();}),
     btn("复制文本",()=>navigator.clipboard.writeText(out.value).then(()=>toast("已复制"))));
   c.appendChild(d);}
+
+
+let _tessPromise=null;
+function loadTesseract(){if(window.Tesseract)return Promise.resolve(window.Tesseract);
+  if(_tessPromise)return _tessPromise;
+  _tessPromise=new Promise((resolve,reject)=>{const sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+    sc.integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";
+    sc.crossOrigin="anonymous";
+    sc.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("OCR 库加载异常"));
+    sc.onerror=()=>{_tessPromise=null;reject(new Error("OCR 库下载失败（网络/CDN）"));};
+    document.head.appendChild(sc);});
+  return _tessPromise;}
+async function localOCR(dataUrl,onProgress){
+  const T=await loadTesseract();let worker;
+  try{worker=await T.createWorker("chi_sim+eng",1,{logger:m=>{if(onProgress&&m&&typeof m.progress==="number")onProgress(m.status||"识别",m.progress);}});
+    const {data}=await worker.recognize(dataUrl);
+    const text=(data&&data.text||"").trim();
+    if(!text)throw new Error("没识别出文字，换张更清晰、正对的照片试试");
+    return text;
+  }finally{if(worker)try{await worker.terminate();}catch(e){}}}
 
 /* ============ AI settings + tutorial ============ */
 const PROVIDERS={
