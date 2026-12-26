@@ -163,8 +163,8 @@ function applyMascot(src){document.querySelectorAll(".mascot-img").forEach(img=>
 function customMascot(){try{const v=localStorage.getItem(LS_MASCOT);
   return v&&/^data:image\/(webp|jpeg|png);base64,/.test(v)?v:"";}catch(e){return "";}}
 applyMascot(customMascot()||DEFAULT_MASCOT);
-let S=load();
 const DEFAULT_PREFS={instantJudge:false,autoNextCorrect:false,shuffleOptions:false,examShuffleOptions:false,rememberExam:true,masterCount:2,fontSize:"default",displayMode:"auto"};
+let S=load();
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(LS));}catch(e){}
  if(!d||!Array.isArray(d.banks))d={banks:[],records:[],wrong:{},fav:{}};
  d.records=d.records||[];d.wrong=d.wrong||{};d.fav=d.fav||{};d.notes=d.notes||{};d.killed=d.killed||{};d.wrongStreak=d.wrongStreak||{};
